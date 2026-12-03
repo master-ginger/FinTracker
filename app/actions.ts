@@ -30,14 +30,27 @@ export async function saveInvestment(formData:FormData) {
 }
 
 
-export async function fetchTableData(type:string) {
+type ExpenseRow = { id: number; date: string; amount: string; category: string; note: string };
+type InvestmentRow = { id: number; date: string; amount: string; type: string; note: string };
+
+export async function fetchTableData(type: "expense"): Promise<ExpenseRow[]>;
+export async function fetchTableData(type: "investment"): Promise<InvestmentRow[]>;
+export async function fetchTableData(type: string): Promise<(ExpenseRow | InvestmentRow)[]>;
+export async function fetchTableData(type:string): Promise<(ExpenseRow | InvestmentRow)[]> {
     if(type.toLowerCase()=="expense"){
         const top5Expense = await sql`select * from expense order by date DESC limit 5`;
-        return top5Expense;
+        return top5Expense.map((row) => ({
+            id: Number(row.id), date: String(row.date), amount: String(row.amount),
+            category: String(row.category), note: String(row.note ?? ""),
+        }));
     }else if(type.toLowerCase()=="investment"){
         const top5Investments = await sql`select * from investment order by date DESC limit 5`;
-        return top5Investments;
+        return top5Investments.map((row) => ({
+            id: Number(row.id), date: String(row.date), amount: String(row.amount),
+            type: String(row.type), note: String(row.note ?? ""),
+        }));
     }
+    return [];
 }
 
 export async function getSumForOverviewCards(type:string){
@@ -51,7 +64,7 @@ export async function getSumForOverviewCards(type:string){
         let expense = await sql`select sum(amount) from expense`;
         let investment = await sql`select sum(amount) from investment`;
         result = Number(income[0].sum ?? 0) - Number(expense[0].sum ?? 0) - Number(investment[0].sum ?? 0);
-        return result.toFixed(0);
+        return result;
     }
     // else if (type.toLowerCase()=='savings rate'){
     //     let income = await sql`select sum(amount) from income`;
@@ -60,7 +73,7 @@ export async function getSumForOverviewCards(type:string){
     //     return result.toFixed(2);
     // }
 
-    return Number(result[0].sum ?? 0)
+    return Number(result?.[0]?.sum ?? 0)
 
 }
 
@@ -69,8 +82,11 @@ export async function getBarChartData(){
 }
 
 export async function getPieChartData(){
-    const categorywiseData = await sql`select category, SUM(amount) from expense group by category`;
-    return categorywiseData;
+    const categorywiseData = await sql`select category, SUM(amount) as sum from expense group by category`;
+    return categorywiseData.map((row) => ({
+        category: String(row.category ?? ""),
+        sum: Number(row.sum ?? 0),
+    }));
 }
 
 export async function AddTransactionCategoriesDB(formData:FormData) {
@@ -82,5 +98,9 @@ export async function AddTransactionCategoriesDB(formData:FormData) {
 
 export async function getTransactionCategories() {
     const transaction_data = await sql`select * from transaction_categories`;
-    return transaction_data;
+    return transaction_data.map((row) => ({
+        id: String(row.id),
+        name: String(row.name),
+        transaction_type: String(row.transaction_type),
+    }));
 }

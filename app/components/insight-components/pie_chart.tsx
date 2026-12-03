@@ -3,7 +3,7 @@ import { PieChart as RechartsPieChart, Pie, Tooltip, Legend, ResponsiveContainer
 
 type piechartData = {
     category:string,
-    sum: string
+    sum: number
 }
 
 type piechartProps = {
@@ -22,7 +22,6 @@ export default function PieChart({data}:piechartProps){
     
     const chartData = data.map((item,index)=>({
         ...item,
-        sum: Number(item.sum),
         fill: COLORS[index % COLORS.length]
     }));
 
