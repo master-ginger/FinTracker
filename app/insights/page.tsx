@@ -3,6 +3,7 @@ import OverviewCard from "../components/insight-components/overview_card";
 import { getSumForOverviewCards , getPieChartData} from "../actions";
 import { Suspense } from "react";
 import PieChart from "../components/insight-components/pie_chart";
+import { connection } from "next/server";
 
 
 async function InsightsCard(){
@@ -29,15 +30,21 @@ async function InsightsCard(){
     )
 }
 
-export default async function Insights(){
+async function InsightsContent(){
+    await connection();
     const piechartData =  await getPieChartData();
-    console.log("piechartdata: ",piechartData)
     return (
         <div>
-            <Suspense>
-                <InsightsCard></InsightsCard>
-                <PieChart data={piechartData}></PieChart>
-            </Suspense>
+            <InsightsCard />
+            <PieChart data={piechartData} />
         </div>
     )
+}
+
+export default function Insights(){
+    return (
+        <Suspense fallback={<div>Loading insights...</div>}>
+            <InsightsContent />
+        </Suspense>
+    );
 }
