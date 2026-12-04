@@ -1,6 +1,7 @@
 "use client"
 import { useState } from "react";
 import { AddTransactionCategoriesDB } from "../actions";
+import { Edit } from "lucide-react";
 
 interface TRData  {
     id:string,
@@ -15,7 +16,7 @@ type Props = {
 export default function AddTransactionCategoryForm({initialData}:Props){
         
         // const [transactionData, setTransactionData] = useState<TRData[]>(initialData);
-
+        const [isOpen,setIsOpen] = useState(false);
         const transactionData = initialData;
 
         return(
@@ -46,6 +47,7 @@ export default function AddTransactionCategoryForm({initialData}:Props){
                         <tr>
                             <th className="px-4 py-3 text-left">Name</th>
                             <th className="px-4 py-3 text-left">Transaction Type</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -54,12 +56,40 @@ export default function AddTransactionCategoryForm({initialData}:Props){
                                 <tr key={item.id}>
                                     <td className="px-4 py-3">{item.name}</td>
                                     <td className="px-4 py-3">{item.transaction_type}</td>
+                                    <td onClick={()=>setIsOpen(true)}><Edit/></td>
                                 </tr>
                             )
                         })}
                     </tbody>
                 </table>
                 </div>
+                {isOpen && (
+                    <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 backdrop-blur-sm" onClick={()=>setIsOpen(false)}>
+                        <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onClick={(e)=>e.stopPropagation()}>
+                             {/* <form action={AddTransactionCategoriesDB} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
+                                    <div className="my-3 grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center"><label htmlFor="category-name">Name</label><input id="category-name" name="name" type="text" className="input-css"/></div>
+                                    <div className="my-3 grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center">
+                                            <label htmlFor="transaction-type">Transaction Type</label>
+                                            <select id="transaction-type" name="transaction_type" className="input-css sm:max-w-xs" >
+                                                <option className="text-black">Income</option>
+                                                <option className="text-black">Expense</option>
+                                                <option className="text-black">Investment</option>
+                                            </select>
+                                    </div>
+                                    <div >
+                                        <button 
+                                            className="my-2 rounded-md bg-black px-4 py-2 text-white"
+                                            type="submit"
+                                        >Add Transaction Category</button>
+                                        <button type="reset" className="my-2 mx-2 rounded-md border px-4 py-2">Clear</button>
+                                    </div>
+                                    
+                            </form> */}
+                            <div>Are you sure you want t</div>
+                        </div>
+                    </div>
+                )}
+                
             </div>
         );
 }

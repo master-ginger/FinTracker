@@ -96,4 +96,10 @@ export async function AddTransactionCategoriesDB(formData:FormData) {
     await sql`insert into transaction_categories (name, transaction_type) values (${name},${transaction_type})`;
 }
 
+export async function DeleteTransactionCategoriesDB(formData:FormData) {
+    const id = formData.get('id');
+    const name = formData.get('name');
+    const transaction_type = formData.get('transaction_type');
 
+    await sql`delete from transaction_categories where id=${id}`;
+}
