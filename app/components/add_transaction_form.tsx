@@ -19,13 +19,13 @@ export default function AddTransactionCategoryForm({initialData}:Props){
         const transactionData = initialData;
 
         return(
-            <div>
-                <div>Add Transaction Category</div>
-                <form action={AddTransactionCategoriesDB}>
-                        <div className="flex w-full my-2 p-2 border-[1px] shadow-md rounded-md"><label className="w-1/2">Name</label><input name="name" type="text" className="input-css"/></div>
-                        <div className="flex w-full my-2 p-2 border-[1px] shadow-md rounded-md">
-                                <label className="w-1/2">Transaction Type</label>
-                                <select name="transaction_type" className="border  lg:w-[10%]" >
+            <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:py-10">
+                <h1 className="mb-6 text-2xl font-bold md:text-3xl">Add Transaction Category</h1>
+                <form action={AddTransactionCategoriesDB} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
+                        <div className="my-3 grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center"><label htmlFor="category-name">Name</label><input id="category-name" name="name" type="text" className="input-css"/></div>
+                        <div className="my-3 grid gap-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center">
+                                <label htmlFor="transaction-type">Transaction Type</label>
+                                <select id="transaction-type" name="transaction_type" className="input-css sm:max-w-xs" >
                                     <option className="text-black">Income</option>
                                     <option className="text-black">Expense</option>
                                     <option className="text-black">Investment</option>
@@ -33,14 +33,15 @@ export default function AddTransactionCategoryForm({initialData}:Props){
                         </div>
                         <div >
                             <button 
-                                className="my-2 border p-1 px-2 rounded-md bg-black text-white"
+                                className="my-2 rounded-md bg-black px-4 py-2 text-white"
                                 type="submit"
                             >Add Transaction Category</button>
-                            <button type="reset" className="my-2 border mx-2 p-1 px-2 rounded-md bg-black text-white">Clear</button>
+                            <button type="reset" className="my-2 mx-2 rounded-md border px-4 py-2">Clear</button>
                         </div>
                         
                 </form>
-                <table>
+                <div className="mt-8 overflow-x-auto rounded-2xl border bg-white shadow-sm">
+                <table className="w-full min-w-[32rem]">
                     <thead>
                         <tr>
                             <th className="px-4 py-3 text-left">Name</th>
@@ -58,6 +59,7 @@ export default function AddTransactionCategoryForm({initialData}:Props){
                         })}
                     </tbody>
                 </table>
+                </div>
             </div>
         );
 }

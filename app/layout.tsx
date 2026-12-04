@@ -27,7 +27,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", inter.variable)}
     >
-      <body className="min-h-full flex flex-col">{children}<MobileNavbar/></body>
+      <body className="flex min-h-full flex-col">
+        <main className="min-w-0 flex-1 pb-24 md:pb-8 md:pl-60">{children}</main>
+        <MobileNavbar />
+      </body>
     </html>
   );
 }

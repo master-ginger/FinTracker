@@ -18,18 +18,28 @@ interface Investment {
     note: string;
 }
 
+interface Category {
+    id:string;
+    name:string;
+    transaction_type:string;
+}
+
 type Props = {
     eData: Expense[];
     iData: Investment[];
+    expenseCategories: Category[];
+    incomeCategories:Category[];
+    investmentCategories:Category[];
 }
 
-export default function AddExpenseForm({eData,iData}:Props){
+export default function AddExpenseForm({eData,iData,expenseCategories,incomeCategories,investmentCategories}:Props){
     const [selectedType, setSelectedType] = useState('Expense');
     const expenseData = eData;
     const investmentData = iData;
+    // console.log("expenses: ",expenseCategories)
 
     return (
-        <div>
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-10">
              <div className="flex gap-2 mx-2 mt-2">
             
                             <div className="flex gap-1 rounded-xl bg-gray-100 p-1 w-fit">
@@ -52,7 +62,7 @@ export default function AddExpenseForm({eData,iData}:Props){
                             
                         </div>
                     
-                        {selectedType=='Expense' && (<div id="expense-form" className=" mt-5 mx-3 p-3 border-[1px] rounded-md lg:max-w-1/2 max-w-full">
+                        {selectedType=='Expense' && (<div id="expense-form" className="mx-auto mt-5 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">
                             <div className="font-bold my-2">Add your expense</div>
                                 <form action={saveExpense}>
             
@@ -63,19 +73,21 @@ export default function AddExpenseForm({eData,iData}:Props){
             
                                     <div className="flex w-full my-2 p-2 border-[1px] shadow-md rounded-md">
                                         <label className="w-1/2">Category</label>
-                                        <select name="category" className="border  lg:w-[10%]" >
-                                            <option className="text-black">Food</option>
-                                            <option className="text-black">Travel</option>
-                                            <option className="text-black">Home</option>
-                                            <option className="text-black">Rent</option>
-                                            <option className="text-black">Clothes</option>
-                                            <option className="text-black">Other</option>
+                                        <select name="category" className="input-css sm:max-w-48" >
+                                            {
+                                                expenseCategories.map((category)=>{
+                                                    return (
+                                                        <option key={category.id} className="text-black">{category.name}</option>
+                                                    );
+                                                })
+                                            }
+                                            
                                         </select>
                                     </div>
                                 
                                     
-                                    <div className="flex w-full my-2 p-2 border-[1px] shadow-md rounded-md"><label className="w-1/2">Date</label><input name="date" type="date" className="input-css"/></div>
-                                    <div className=" w-full my-2 p-2 border-[1px] shadow-md rounded-md"><div className="w-1/2">Note</div><input name="note" type="text" className=""/></div>
+                                    <div className="grid w-full grid-cols-1 gap-2 my-2 p-2 border-[1px] shadow-md rounded-md sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"><label htmlFor="expense-date">Date</label><input id="expense-date" name="date" type="date" className="input-css"/></div>
+                                    <div className="grid w-full grid-cols-1 gap-2 my-2 p-2 border-[1px] shadow-md rounded-md sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"><label htmlFor="expense-note">Note</label><input id="expense-note" name="note" type="text" className="input-css"/></div>
                                     <button 
                                         className="my-2 border p-1 px-2 rounded-md bg-black text-white"
                                         type="submit"
@@ -116,7 +128,7 @@ export default function AddExpenseForm({eData,iData}:Props){
                     
                         )}
             
-                        {selectedType=='Income' && (<div id="income-form" className=" mt-5 mx-3 p-3 border-[1px] rounded-md lg:max-w-1/2 max-w-full">
+                        {selectedType=='Income' && (<div id="income-form" className="mx-auto mt-5 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">
                             <div className="font-bold my-2">Add your Income</div>
                                 <form action={saveIncome}>
             
@@ -128,11 +140,13 @@ export default function AddExpenseForm({eData,iData}:Props){
                                     <div className="flex w-full my-2 p-2 border-[1px] shadow-md rounded-md">
                                         <label className="w-1/2">Source</label>
                                         <select name="category" className="border  lg:w-[10%]" >
-                                            <option className="text-black">Salary</option>
-                                            <option className="text-black">Side Hustle</option>
-                                            <option className="text-black">Returns</option>
-                                            <option className="text-black">Bonus</option>
-                                            <option className="text-black">Other</option>
+                                           {
+                                                incomeCategories.map((category)=>{
+                                                    return (
+                                                        <option  key={category.id}  className="text-black">{category.name}</option>
+                                                    );
+                                                })
+                                            }
                                         </select>
                                     </div>
                                 
@@ -152,30 +166,9 @@ export default function AddExpenseForm({eData,iData}:Props){
                     
                         )}
                         
-                        {/* {selectedType == "Income" && ( <div id="income-form" className=" mt-5 mx-3 p-3 border-[1px] rounded-md lg:max-w-1/2 max-w-full ">
-                            <div className="font-bold my-2">Add your income</div>
-                                <form action={saveIncome}>
-                                <div className="flex w-full my-2 ">
-                                    <label className="w-1/2">Source</label>
-                                    <select name='source' className="border  lg:w-[10%]"  >
-                                        <option className="text-black">Salary</option>
-                                        <option className="text-black">Side Hustle</option>
-                                        <option className="text-black">Returns</option>
-                                        <option className="text-black">Bonus</option>
-                                        <option className="text-black">Other</option>
-                                    </select>
-                                </div>
-                                
-                                <div className="flex w-full my-2"><label className="w-1/2">Amount:</label><input name="amount" type="number" className="input-css"/></div>
-                                <div className="flex w-full my-2"><label className="w-1/2">Date:</label><input name="date" type="date" className="input-css"/></div>
-                                <div className="flex w-full my-2"><label className="w-1/2">Note:</label><input name="note" type="text" className="input-css"/></div>
-                                <button type="submit" className="border  p-1 px-2 rounded-md ">Add Income</button>
-                                <button type="reset" className="border mx-2 p-1 px-2 rounded-md ">Clear</button>
-                                </form>
-                            </div>
-                        )} */}
+                       
             
-                       {selectedType=='Investment' && (<div id="investment-form" className=" mt-5 mx-3 p-3 border-[1px] rounded-md lg:max-w-1/2 max-w-full">
+                        {selectedType=='Investment' && (<div id="investment-form" className="mx-auto mt-5 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">
                             <div className="font-bold my-2">Add your Investment</div>
                                 <form action={saveInvestment}>
             
@@ -186,19 +179,20 @@ export default function AddExpenseForm({eData,iData}:Props){
             
                                     <div className="flex w-full my-2 p-2 border shadow-md rounded-md">
                                         <label className="w-1/2">Type</label>
-                                        <select name="category" className="border  lg:w-[10%]" >
-                                            <option className="text-black">Mutual Funds</option>
-                                            <option className="text-black">RD</option>
-                                            <option className="text-black">FD</option>
-                                            <option className="text-black">Bonds</option>
-                                            <option className="text-black">Stocks</option>
-                                            <option className="text-black">Other</option>
+                                        <select name="category" className="input-css sm:max-w-48" >
+                                           {
+                                                investmentCategories.map((category)=>{
+                                                    return (
+                                                        <option key={category.id} className="text-black">{category.name}</option>
+                                                    );
+                                                })
+                                            }
                                         </select>
                                     </div>
                                 
                                     
-                                    <div className="flex w-full my-2 p-2 border shadow-md rounded-md"><label className="w-1/2">Date</label><input name="date" type="date" className="input-css"/></div>
-                                    <div className=" w-full my-2 p-2 border shadow-md rounded-md"><div className="w-1/2">Note</div><input name="note" type="text" className=""/></div>
+                                    <div className="grid w-full grid-cols-1 gap-2 my-2 p-2 border shadow-md rounded-md sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"><label htmlFor="investment-date">Date</label><input id="investment-date" name="date" type="date" className="input-css"/></div>
+                                    <div className="grid w-full grid-cols-1 gap-2 my-2 p-2 border shadow-md rounded-md sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center"><label htmlFor="investment-note">Note</label><input id="investment-note" name="note" type="text" className="input-css"/></div>
                                     <button 
                                         className="my-2 border p-1 px-2 rounded-md bg-black text-white"
                                         type="submit"
