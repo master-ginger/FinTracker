@@ -85,7 +85,7 @@ export default function AddTransactionCategoryForm({initialData}:Props){
                                     </div>
                                     
                             </form> */}
-                            <div>Are you sure you want t</div>
+                            <div></div>
                         </div>
                     </div>
                 )}

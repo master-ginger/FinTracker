@@ -32,11 +32,11 @@ const navItems = [
     href: "/add-type",
     icon: Tags,
   },
-//   {
-//     label: "Profile",
-//     href: "/profile",
-//     icon: UserRound,
-//   },
+  {
+    label: "History",
+    href: "/history",
+    icon: UserRound,
+  },
 ];
 
 export default function MobileNavbar() {

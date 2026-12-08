@@ -9,6 +9,7 @@ import { connection } from "next/server";
 async function InsightsCard(){
     const expenseSum = await getSumForOverviewCards('Expense');
     const incomeSum = await getSumForOverviewCards('Income');
+    const investmentSum = await getSumForOverviewCards('Investment');
     const savingsRate = await getSumForOverviewCards('Balance');
 
     return (
@@ -21,7 +22,7 @@ async function InsightsCard(){
             <div className="grid grid-cols-2 gap-2">
                 <OverviewCard title="Income" value={incomeSum}></OverviewCard>
                 <OverviewCard title="Expenses" value={expenseSum}></OverviewCard>
-                <OverviewCard title="Investments" value={expenseSum}></OverviewCard>
+                <OverviewCard title="Investments" value={investmentSum}></OverviewCard>
                 <OverviewCard title="Balance" value={savingsRate}></OverviewCard>
             </div>
         </div>

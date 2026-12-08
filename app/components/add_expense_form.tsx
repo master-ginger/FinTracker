@@ -139,7 +139,7 @@ export default function AddExpenseForm({eData,iData,expenseCategories,incomeCate
             
                                     <div className="flex w-full my-2 p-2 border-[1px] shadow-md rounded-md">
                                         <label className="w-1/2">Source</label>
-                                        <select name="category" className="border  lg:w-[10%]" >
+                                        <select name="source" className="border  lg:w-[10%]" >
                                            {
                                                 incomeCategories.map((category)=>{
                                                     return (
@@ -179,7 +179,7 @@ export default function AddExpenseForm({eData,iData,expenseCategories,incomeCate
             
                                     <div className="flex w-full my-2 p-2 border shadow-md rounded-md">
                                         <label className="w-1/2">Type</label>
-                                        <select name="category" className="input-css sm:max-w-48" >
+                                        <select name="type" className="input-css sm:max-w-48" >
                                            {
                                                 investmentCategories.map((category)=>{
                                                     return (

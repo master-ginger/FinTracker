@@ -1,15 +1,15 @@
 
 
 import { fetchTableData} from "../actions";
-import AddExpenseForm from "../components/insight-components/add_expense_form";
+import AddExpenseForm from "../components/add_expense_form";
 import { getTransactionCategories } from "@/lib/queries/transaction-categories";
 import { Suspense } from "react";
 import { connection } from "next/server";
 
 async function ExpenseForm() {
     await connection();
-    const expenseData = await fetchTableData("expense");
-    const investmentData = await fetchTableData("investment");
+    const expenseData = await fetchTableData("expense",5);
+    const investmentData = await fetchTableData("investment",5);
     const categories = await getTransactionCategories();
 
     const expenseCategories = categories.filter((category)=>category.transaction_type=='Expense');

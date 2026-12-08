@@ -11,6 +11,21 @@ export async function saveExpense(formData:FormData) {
     await sql`insert into expense (category, date, amount, note) values (${category},${date},${amount},${note})`;
 }
 
+export async function updateExpense(formData:FormData) {
+    const id = formData.get('id');
+    const category = formData.get('category');
+    const date = formData.get('date');
+    const amount = formData.get('amount');
+    const note = formData.get('note');
+
+    await sql`update expense set category=${category},date = ${date},amount= ${amount},note=${note} where id = ${id}`;
+}
+
+export async function deleteExpense(formData:FormData) {
+    const id = formData.get('id')
+    await sql`delete from expense where id = ${id}`;
+}
+
 export async function saveIncome(formData:FormData) {
     const source = formData.get('source');
     const date = formData.get('date');
@@ -20,38 +35,93 @@ export async function saveIncome(formData:FormData) {
     await sql`insert into income (source, date, amount, note) values (${source},${date},${amount},${note})`;
 }
 
+export async function updateIncome(formData:FormData) {
+    const id = formData.get('id');
+    const source = formData.get('source');
+    const date = formData.get('date');
+    const amount = formData.get('amount');
+    const note = formData.get('note');
+
+    await sql`update income set source=${source},date = ${date},amount= ${amount},note=${note} where id = ${id}`;
+}
+
+export async function deleteIncome(formData:FormData) {
+    const id = formData.get('id')
+    await sql`delete from income where id = ${id}`;
+}
+
 export async function saveInvestment(formData:FormData) {
     const type = formData.get('type');
     const date = formData.get('date');
     const amount = formData.get('amount');
     const note = formData.get('note');
 
-    await sql`insert into expense (type, date, amount, note) values (${type},${date},${amount},${note})`;
+    await sql`insert into investment (type, date, amount, note) values (${type},${date},${amount},${note})`;
 }
 
+export async function updateInvestment(formData:FormData) {
+    const id = formData.get('id');
+    const type = formData.get('type');
+    const date = formData.get('date');
+    const amount = formData.get('amount');
+    const note = formData.get('note');
+
+    await sql`update investment set type=${type},date = ${date},amount= ${amount},note=${note} where id = ${id}`;
+}
+
+export async function deleteInvestment(formData:FormData) {
+    const id = formData.get('id')
+    await sql`delete from investment where id = ${id}`;
+}
 
 type ExpenseRow = { id: number; date: string; amount: string; category: string; note: string };
 type InvestmentRow = { id: number; date: string; amount: string; type: string; note: string };
+type IncomeRow = { id: number; date: string; amount: string; source: string; note: string };
 
-export async function fetchTableData(type: "expense"): Promise<ExpenseRow[]>;
-export async function fetchTableData(type: "investment"): Promise<InvestmentRow[]>;
-export async function fetchTableData(type: string): Promise<(ExpenseRow | InvestmentRow)[]>;
-export async function fetchTableData(type:string): Promise<(ExpenseRow | InvestmentRow)[]> {
+export async function fetchTableData(type: "expense",limit?:number,startDate?: string,endDate?: string): Promise<ExpenseRow[]>;
+export async function fetchTableData(type: "investment",limit?:number,startDate?: string,endDate?: string): Promise<InvestmentRow[]>;
+export async function fetchTableData(type: "income",limit?:number,startDate?: string,endDate?: string): Promise<IncomeRow[]>;
+export async function fetchTableData(type: "expense" | "investment" | "income",limit?:number,startDate?: string,endDate?: string): Promise<(ExpenseRow | InvestmentRow | IncomeRow)[]>  {
     if(type.toLowerCase()=="expense"){
-        const top5Expense = await sql`select * from expense order by date DESC limit 5`;
-        return top5Expense.map((row) => ({
+        const data = await sql`
+                    select * from expense 
+                    where (${startDate ?? null}::date is null or date >=${startDate ?? null}::date)
+                    and (${endDate ?? null}::date is null or date < ${endDate ?? null}::date + interval '1 day')
+                    order by date DESC 
+                    ${limit ? sql`LIMIT ${limit}` : sql``}`;
+
+        return data.map((row) => ({
             id: Number(row.id), date: String(row.date), amount: String(row.amount),
             category: String(row.category), note: String(row.note ?? ""),
         }));
     }else if(type.toLowerCase()=="investment"){
-        const top5Investments = await sql`select * from investment order by date DESC limit 5`;
-        return top5Investments.map((row) => ({
+        const data = await sql`
+                    select * from investment 
+                    where (${startDate ?? null}::date is null or date >=${startDate ?? null}::date)
+                    and (${endDate ?? null}::date is null or date < ${endDate ?? null}::date + interval '1 day')
+                    order by date DESC 
+                    ${limit ? sql`LIMIT ${limit}` : sql``}`;
+
+        return data.map((row) => ({
             id: Number(row.id), date: String(row.date), amount: String(row.amount),
             type: String(row.type), note: String(row.note ?? ""),
+        }));
+    }else if(type.toLowerCase()=="income"){
+        const data = await sql`
+                    select * from income 
+                    where (${startDate ?? null}::date is null or date >=${startDate ?? null}::date)
+                    and (${endDate ?? null}::date is null or date < ${endDate ?? null}::date + interval '1 day')
+                    order by date DESC 
+                    ${limit ? sql`LIMIT ${limit}` : sql``}`;
+
+        return data.map((row) => ({
+            id: Number(row.id), date: String(row.date), amount: String(row.amount),
+            source: String(row.source), note: String(row.note ?? ""),
         }));
     }
     return [];
 }
+
 
 export async function getSumForOverviewCards(type:string){
     let result;
@@ -59,6 +129,8 @@ export async function getSumForOverviewCards(type:string){
         result = await sql`select sum(amount) from expense`;
     }else if (type.toLowerCase()=='income'){
         result = await sql`select sum(amount) from income`;
+    }else if (type.toLowerCase()=='investment'){
+        result = await sql`select sum(amount) from investment`;
     }else if (type.toLowerCase()=="balance"){
         let income = await sql`select sum(amount) from income`;
         let expense = await sql`select sum(amount) from expense`;
@@ -83,10 +155,16 @@ export async function getBarChartData(){
 
 export async function getPieChartData(){
     const categorywiseData = await sql`select category, SUM(amount) as sum from expense group by category`;
-    return categorywiseData.map((row) => ({
+    const investmentData = await sql`select SUM(amount) as sum from investment`;
+    return [
+        ...categorywiseData.map((row) => ({
         category: String(row.category ?? ""),
         sum: Number(row.sum ?? 0),
-    }));
+    })),{
+        category:'investment',
+        sum:Number(investmentData[0]?.sum ?? 0)
+    }
+    ];
 }
 
 export async function AddTransactionCategoriesDB(formData:FormData) {
