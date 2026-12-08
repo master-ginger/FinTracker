@@ -1,7 +1,7 @@
 "use client"
-import {  useState } from "react";
+import { useEffect, useState } from "react";
 import { deleteExpense, deleteIncome, deleteInvestment, fetchTableData, updateExpense, updateIncome, updateInvestment } from "../actions";
-
+import { Pen, Trash } from "lucide-react";
 
 interface Expense {
     id: number;
@@ -55,11 +55,16 @@ export default function HistoryData(props:Props){
 
     const [selectedType, setSelectedType] = useState('Expense');
 
-    const [startDate, setStartDate] = useState('');
-    const [endDate, setEndDate] = useState('');
+    const [startDate, setStartDate] = useState(() => formatDate(new Date()));
+    const [endDate, setEndDate] = useState(() => formatDate(new Date()));
 
 
     const [selectedPill, setSelectedPill] = useState("Today");
+
+    useEffect(() => {
+        const today = formatDate(new Date());
+        void fetchTableData("expense", undefined, today, today).then(setExpenseData);
+    }, []);
 
     const pills = ["Today", "This Month", "Last Month"];
 
@@ -104,6 +109,16 @@ export default function HistoryData(props:Props){
                 "investment", undefined, startDate, endDate
             );
             setInvestmentData(data);
+        }
+    }
+
+    async function refreshSelectedTable() {
+        if (selectedType === "Expense") {
+            setExpenseData(await fetchTableData("expense", undefined, startDate, endDate));
+        } else if (selectedType === "Income") {
+            setIncomeData(await fetchTableData("income", undefined, startDate, endDate));
+        } else {
+            setInvestmentData(await fetchTableData("investment", undefined, startDate, endDate));
         }
     }
 
@@ -213,7 +228,8 @@ export default function HistoryData(props:Props){
                         {selectedType=='Expense'  &&  (<div id="expense-form" className="mx-auto mt-3 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">                               
                                 <div className="p-1 pb-2 border-2 border-gray-200">
                                     <div className="text-xl font-bold">Expenses History</div>
-                                    <table className="mt-2">
+                                    <div className="mt-2 overflow-x-auto">
+                                    <table className="w-full min-w-[36rem]">
                                         <thead> 
                                             <tr className="border-b-2 border-gray-300">
                                                 <th className="px-4 py-3 text-left">Date</th>
@@ -238,16 +254,17 @@ export default function HistoryData(props:Props){
                                                 <td className="px-4 py-3 cursor-pointer" onClick={()=>{
                                                     setSelectedExpenseData(expense);
                                                     setEditOpen(true);
-                                                }}>edit</td>
+                                                }}><Pen/></td>
                                                 <td className="px-4 py-3" onClick={()=>{
                                                     setSelectedExpenseData(expense);
                                                     setDeleteOpen(true);
-                                                }}>delete</td>
+                                                }}><Trash/></td>
                                             </tr>)
                                         })}
                                     </tbody>
             
                                     </table>
+                                    </div>
 
                                     {editOpen && selectedExpenseData && (
                                         <div
@@ -259,7 +276,12 @@ export default function HistoryData(props:Props){
                                                 onClick={(e) => e.stopPropagation()}
                                             >
                                                 <form
-                                                    action={updateExpense}
+                                                    action={async (formData) => {
+                                                        await updateExpense(formData);
+                                                        await refreshSelectedTable();
+                                                        setEditOpen(false);
+                                                        setSelectedExpenseData(null);
+                                                    }}
                                                     className="rounded-2xl border bg-white p-4 shadow-sm md:p-6"
                                                 >
                                                     {/* Pass the ID to the server action */}
@@ -334,7 +356,12 @@ export default function HistoryData(props:Props){
                                     {deleteOpen && selectedExpenseData && (
                                         <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 backdrop-blur-sm" onClick={()=>setDeleteOpen(false)}>
                                             <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onClick={(e)=>e.stopPropagation()}>
-                                                <form action={deleteExpense} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
+                                                <form action={async (formData) => {
+                                                    await deleteExpense(formData);
+                                                    await refreshSelectedTable();
+                                                    setDeleteOpen(false);
+                                                    setSelectedExpenseData(null);
+                                                }} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
                                                         <div>Are you sure you want to delete the expense?</div>
                                                         <div >
                                                             <input type="hidden" name="id" value={selectedExpenseData.id}/>
@@ -342,7 +369,7 @@ export default function HistoryData(props:Props){
                                                                 className="my-2 rounded-md bg-black px-4 py-2 text-white"
                                                                 type="submit"
                                                             >Delete</button>
-                                                            <button onClick={()=>setDeleteOpen(false)} className="my-2 mx-2 rounded-md border px-4 py-2">Cancel</button>
+                                                            <button type="button" onClick={()=>setDeleteOpen(false)} className="my-2 mx-2 rounded-md border px-4 py-2">Cancel</button>
                                                         </div>
                                                         
                                                 </form>
@@ -358,7 +385,8 @@ export default function HistoryData(props:Props){
                         {selectedType=='Income' && (<div id="income-form" className="mx-auto mt-3 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">
                                <div className="p-1 pb-2 border-2 border-gray-200">
                                     <div className="text-xl font-bold">Income History</div>
-                                    <table className="mt-2">
+                                    <div className="mt-2 overflow-x-auto">
+                                    <table className="w-full min-w-[36rem]">
                                         <thead> 
                                             <tr className="border-b-2 border-gray-300">
                                                 <th className="px-4 py-3 text-left">Date</th>
@@ -383,16 +411,17 @@ export default function HistoryData(props:Props){
                                                 <td className="px-4 py-3 cursor-pointer" onClick={()=>{
                                                     setSelectedIncomeData(income);
                                                     setEditOpen(true);
-                                                }}>edit</td>
+                                                }}><Pen/></td>
                                                 <td className="px-4 py-3" onClick={()=>{
                                                     setSelectedIncomeData(income);
                                                     setDeleteOpen(true);
-                                                }}>delete</td>
+                                                }}><Trash/></td>
                                             </tr>)
                                         })}
                                     </tbody>
             
                                     </table>
+                                    </div>
 
                                     {editOpen && selectedIncomeData && (
                                         <div
@@ -404,7 +433,12 @@ export default function HistoryData(props:Props){
                                                 onClick={(e) => e.stopPropagation()}
                                             >
                                                 <form
-                                                    action={updateIncome}
+                                                    action={async (formData) => {
+                                                        await updateIncome(formData);
+                                                        await refreshSelectedTable();
+                                                        setEditOpen(false);
+                                                        setSelectedIncomeData(null);
+                                                    }}
                                                     className="rounded-2xl border bg-white p-4 shadow-sm md:p-6"
                                                 >
                                                     {/* Pass the ID to the server action */}
@@ -479,7 +513,12 @@ export default function HistoryData(props:Props){
                                     {deleteOpen && selectedIncomeData && (
                                         <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 backdrop-blur-sm" onClick={()=>setDeleteOpen(false)}>
                                             <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onClick={(e)=>e.stopPropagation()}>
-                                                <form action={deleteIncome} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
+                                                <form action={async (formData) => {
+                                                    await deleteIncome(formData);
+                                                    await refreshSelectedTable();
+                                                    setDeleteOpen(false);
+                                                    setSelectedIncomeData(null);
+                                                }} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
                                                         <div>Are you sure you want to delete the income?</div>
                                                         <div >
                                                             <input type="hidden" name="id" value={selectedIncomeData.id}/>
@@ -487,7 +526,7 @@ export default function HistoryData(props:Props){
                                                                 className="my-2 rounded-md bg-black px-4 py-2 text-white"
                                                                 type="submit"
                                                             >Delete</button>
-                                                            <button onClick={()=>setDeleteOpen(false)} className="my-2 mx-2 rounded-md border px-4 py-2">Cancel</button>
+                                                            <button type="button" onClick={()=>setDeleteOpen(false)} className="my-2 mx-2 rounded-md border px-4 py-2">Cancel</button>
                                                         </div>
                                                         
                                                 </form>
@@ -503,7 +542,8 @@ export default function HistoryData(props:Props){
                         {selectedType=='Investment' && (<div id="investment-form" className="mx-auto mt-3 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">                                
                                 <div className="p-1 pb-2 border-2 border-gray-200">
                                     <div className="text-xl font-bold">Investments History</div>
-                                    <table className="mt-2">
+                                    <div className="mt-2 overflow-x-auto">
+                                    <table className="w-full min-w-[36rem]">
                                         <thead> 
                                             <tr className="border-b-2 border-gray-300">
                                                 <th className="px-4 py-3 text-left">Date</th>
@@ -528,16 +568,17 @@ export default function HistoryData(props:Props){
                                                 <td className="px-4 py-3 cursor-pointer" onClick={()=>{
                                                     setSelectedInvestmentData(investment);
                                                     setEditOpen(true);
-                                                }}>edit</td>
+                                                }}><Pen/></td>
                                                 <td className="px-4 py-3" onClick={()=>{
                                                     setSelectedInvestmentData(investment);
                                                     setDeleteOpen(true);
-                                                }}>delete</td>
+                                                }}><Trash/></td>
                                             </tr>)
                                         })}
                                     </tbody>
             
                                     </table>
+                                    </div>
                                     {editOpen && selectedInvestmentData && (
                                         <div
                                             className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 backdrop-blur-sm"
@@ -548,7 +589,12 @@ export default function HistoryData(props:Props){
                                                 onClick={(e) => e.stopPropagation()}
                                             >
                                                 <form
-                                                    action={updateInvestment}
+                                                    action={async (formData) => {
+                                                        await updateInvestment(formData);
+                                                        await refreshSelectedTable();
+                                                        setEditOpen(false);
+                                                        setSelectedInvestmentData(null);
+                                                    }}
                                                     className="rounded-2xl border bg-white p-4 shadow-sm md:p-6"
                                                 >
                                                     {/* Pass the ID to the server action */}
@@ -623,7 +669,12 @@ export default function HistoryData(props:Props){
                                     {deleteOpen && selectedInvestmentData && (
                                         <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 backdrop-blur-sm" onClick={()=>setDeleteOpen(false)}>
                                             <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onClick={(e)=>e.stopPropagation()}>
-                                                <form action={deleteInvestment} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
+                                                <form action={async (formData) => {
+                                                    await deleteInvestment(formData);
+                                                    await refreshSelectedTable();
+                                                    setDeleteOpen(false);
+                                                    setSelectedInvestmentData(null);
+                                                }} className="rounded-2xl border bg-white p-4 shadow-sm md:p-6">
                                                         <div>Are you sure you want to delete the income?</div>
                                                         <div >
                                                             <input type="hidden" name="id" value={selectedInvestmentData.id}/>
@@ -631,7 +682,7 @@ export default function HistoryData(props:Props){
                                                                 className="my-2 rounded-md bg-black px-4 py-2 text-white"
                                                                 type="submit"
                                                             >Delete</button>
-                                                            <button onClick={()=>setDeleteOpen(false)} className="my-2 mx-2 rounded-md border px-4 py-2">Cancel</button>
+                                                            <button type="button" onClick={()=>setDeleteOpen(false)} className="my-2 mx-2 rounded-md border px-4 py-2">Cancel</button>
                                                         </div>
                                                         
                                                 </form>
