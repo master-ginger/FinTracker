@@ -161,6 +161,12 @@ export default function HistoryData(props:Props){
         return `${year}-${month}-${day}`;
     }
 
+    function dateInputValue(value: string) {
+        // SQL date values already start with the YYYY-MM-DD value expected by
+        // an input[type=date]. Avoid parsing through UTC, which can shift a day.
+        return value.slice(0, 10);
+    }
+
     return (
         <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-10">
                         <div className="flex gap-2 mx-2 mt-2">
@@ -296,9 +302,7 @@ export default function HistoryData(props:Props){
                                                         <input
                                                             type="date"
                                                             name="date"
-                                                            defaultValue={new Date(selectedExpenseData.date)
-                                                                .toISOString()
-                                                                .slice(0, 10)}
+                                                            defaultValue={dateInputValue(selectedExpenseData.date)}
                                                             className="input-css"
                                                         />
                                                     </div>
@@ -453,9 +457,7 @@ export default function HistoryData(props:Props){
                                                         <input
                                                             type="date"
                                                             name="date"
-                                                            defaultValue={new Date(selectedIncomeData.date)
-                                                                .toISOString()
-                                                                .slice(0, 10)}
+                                                            defaultValue={dateInputValue(selectedIncomeData.date)}
                                                             className="input-css"
                                                         />
                                                     </div>
@@ -609,9 +611,7 @@ export default function HistoryData(props:Props){
                                                         <input
                                                             type="date"
                                                             name="date"
-                                                            defaultValue={new Date(selectedInvestmentData.date)
-                                                                .toISOString()
-                                                                .slice(0, 10)}
+                                                            defaultValue={dateInputValue(selectedInvestmentData.date)}
                                                             className="input-css"
                                                         />
                                                     </div>

@@ -84,7 +84,7 @@ export async function fetchTableData(type: "income",limit?:number,startDate?: st
 export async function fetchTableData(type: "expense" | "investment" | "income",limit?:number,startDate?: string,endDate?: string): Promise<(ExpenseRow | InvestmentRow | IncomeRow)[]>  {
     if(type.toLowerCase()=="expense"){
         const data = await sql`
-                    select * from expense 
+                    select id, date::text as date, amount, category, note from expense 
                     where (${startDate ?? null}::date is null or date >=${startDate ?? null}::date)
                     and (${endDate ?? null}::date is null or date < ${endDate ?? null}::date + interval '1 day')
                     order by date DESC 
@@ -96,7 +96,7 @@ export async function fetchTableData(type: "expense" | "investment" | "income",l
         }));
     }else if(type.toLowerCase()=="investment"){
         const data = await sql`
-                    select * from investment 
+                    select id, date::text as date, amount, type, note from investment 
                     where (${startDate ?? null}::date is null or date >=${startDate ?? null}::date)
                     and (${endDate ?? null}::date is null or date < ${endDate ?? null}::date + interval '1 day')
                     order by date DESC 
@@ -108,7 +108,7 @@ export async function fetchTableData(type: "expense" | "investment" | "income",l
         }));
     }else if(type.toLowerCase()=="income"){
         const data = await sql`
-                    select * from income 
+                    select id, date::text as date, amount, source, note from income 
                     where (${startDate ?? null}::date is null or date >=${startDate ?? null}::date)
                     and (${endDate ?? null}::date is null or date < ${endDate ?? null}::date + interval '1 day')
                     order by date DESC 
