@@ -149,8 +149,50 @@ export async function getSumForOverviewCards(type:string){
 
 }
 
-export async function getBarChartData(){
-    
+export interface BarData {
+    category: string;
+    current_month: number;
+    previous_month: number;
+}
+
+export async function getMonthlyBarData(selectedMonth: string):Promise<BarData[]> {
+
+    const [year, month] = selectedMonth.split("-").map(Number);
+
+    const currentStart = `${year}-${String(month).padStart(2, "0")}-01`;
+
+    const previousDate = new Date(year, month - 2, 1);
+
+    const previousStart =
+        `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}-01`;
+
+    const nextMonth = new Date(year, month, 1);
+
+    const currentEnd =
+        `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}-01`;
+
+    const data = await sql`
+        SELECT
+            category,
+            SUM(CASE
+                WHEN date >= ${currentStart} AND date < ${currentEnd}
+                THEN amount ELSE 0
+            END) AS current_month,
+            SUM(CASE
+                WHEN date >= ${previousStart} AND date < ${currentStart}
+                THEN amount ELSE 0
+            END) AS previous_month
+        FROM expense
+        WHERE date >= ${previousStart}
+          AND date < ${currentEnd}
+        GROUP BY category
+    `;
+
+    return data.map(row=>({
+        category:String(row.category),
+        current_month:Number(row.current_month),
+        previous_month:Number(row.previous_month)
+    }));
 }
 
 export async function getPieChartData(){

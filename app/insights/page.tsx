@@ -1,9 +1,10 @@
 
 import OverviewCard from "../components/insight-components/overview_card";
-import { getSumForOverviewCards , getPieChartData} from "../actions";
+import { getSumForOverviewCards , getPieChartData, getMonthlyBarData} from "../actions";
 import { Suspense } from "react";
 import PieChart from "../components/insight-components/pie_chart";
 import { connection } from "next/server";
+import MonthlyBarChart from "../components/insight-components/monthly_bar_chart";
 
 
 async function InsightsCard(){
@@ -29,13 +30,20 @@ async function InsightsCard(){
     )
 }
 
+
 async function InsightsContent(){
     await connection();
     const piechartData =  await getPieChartData();
+    const barchartData =  await getMonthlyBarData('2026-12');
+   
     return (
         <div className="mx-auto grid w-full max-w-7xl items-start gap-6 p-4 md:p-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)]">
             <InsightsCard />
+            <div className="text-lg font-bold text-center">Category-wise Expenses</div>
             <PieChart data={piechartData} />
+            
+            <div className="text-lg font-bold text-center">Monthly Comparison</div>
+            <MonthlyBarChart barData={barchartData}/>
         </div>
     )
 }
@@ -97,6 +105,7 @@ export default function Insights(){
     return (
         <Suspense fallback={<InsightsSkeleton/>}>
             <InsightsContent />
+          
         </Suspense>
     );
 }
