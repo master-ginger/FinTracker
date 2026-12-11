@@ -1,6 +1,8 @@
 "use server"
 
 import { sql } from "@/lib/db";
+import { cacheTag, cacheLife } from "next/cache";
+
 
 export async function saveExpense(formData:FormData) {
     const category = formData.get('category');
@@ -156,6 +158,14 @@ export interface BarData {
 }
 
 export async function getMonthlyBarData(selectedMonth: string):Promise<BarData[]> {
+    "use cache"
+    cacheLife({
+        stale:60,
+        revalidate:60,
+        expire:300
+    });
+    cacheTag("financial-insights");
+    console.log("fetching monthly data from Neon");
 
     const [year, month] = selectedMonth.split("-").map(Number);
 
@@ -188,6 +198,7 @@ export async function getMonthlyBarData(selectedMonth: string):Promise<BarData[]
         GROUP BY category
     `;
 
+ 
     return data.map(row=>({
         category:String(row.category),
         current_month:Number(row.current_month),

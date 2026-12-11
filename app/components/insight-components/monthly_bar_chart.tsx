@@ -40,8 +40,6 @@ type Props = {
     barData:barData[]
 }
 
-
-
 export default function MonthlyBarChart(props:Props){
     const [chartData, setChartData] = useState<barData[]>(props.barData);
 

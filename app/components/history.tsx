@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { deleteExpense, deleteIncome, deleteInvestment, fetchTableData, updateExpense, updateIncome, updateInvestment } from "../actions";
 import { Pen, Trash } from "lucide-react";
+import { start } from "repl";
 
 interface Expense {
     id: number;
@@ -57,6 +58,7 @@ export default function HistoryData(props:Props){
 
     const [startDate, setStartDate] = useState(() => formatDate(new Date()));
     const [endDate, setEndDate] = useState(() => formatDate(new Date()));
+    const [isDownloading,setIsDownloading] = useState(false);
 
 
     const [selectedPill, setSelectedPill] = useState("Today");
@@ -122,6 +124,39 @@ export default function HistoryData(props:Props){
         }
     }
 
+    async function handleDownload(){
+        if(!startDate || !endDate || startDate>endDate){
+            alert("Please select valid date range")
+            return;
+        }
+
+        try{
+            setIsDownloading(true);
+            const response = await fetch(
+                `/api/export?startDate=${startDate}&endDate=${endDate}`
+            );
+            if(!response.ok){
+                throw new Error("Failed to download excel")
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download=`transactions_${startDate}_to_${endDate}.xlsx`;
+
+            document.body.appendChild(link);
+            link.click();
+
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        }catch(error){
+            console.error(error);
+        }finally{
+            setIsDownloading(false);
+        }
+    }
+
     function selectPill(pill: string) {
         const today = new Date();
         let start: Date;
@@ -166,6 +201,7 @@ export default function HistoryData(props:Props){
         // an input[type=date]. Avoid parsing through UTC, which can shift a day.
         return value.slice(0, 10);
     }
+
 
     return (
         <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-10">
@@ -233,7 +269,7 @@ export default function HistoryData(props:Props){
                     
                         {selectedType=='Expense'  &&  (<div id="expense-form" className="mx-auto mt-3 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">                               
                                 <div className="p-1 pb-2 border-2 border-gray-200">
-                                    <div className="text-xl font-bold">Expenses History</div>
+                                    <div className="text-xl font-bold text-center">Expenses History</div>
                                     <div className="mt-2 overflow-x-auto">
                                     <table className="w-full min-w-[36rem]">
                                         <thead> 
@@ -388,7 +424,7 @@ export default function HistoryData(props:Props){
             
                         {selectedType=='Income' && (<div id="income-form" className="mx-auto mt-3 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">
                                <div className="p-1 pb-2 border-2 border-gray-200">
-                                    <div className="text-xl font-bold">Income History</div>
+                                    <div className="text-xl font-bold text-center">Income History</div>
                                     <div className="mt-2 overflow-x-auto">
                                     <table className="w-full min-w-[36rem]">
                                         <thead> 
@@ -543,7 +579,7 @@ export default function HistoryData(props:Props){
                         
                         {selectedType=='Investment' && (<div id="investment-form" className="mx-auto mt-3 max-w-5xl rounded-2xl border bg-white p-4 shadow-sm md:p-7">                                
                                 <div className="p-1 pb-2 border-2 border-gray-200">
-                                    <div className="text-xl font-bold">Investments History</div>
+                                    <div className="text-xl font-bold text-center">Investments History</div>
                                     <div className="mt-2 overflow-x-auto">
                                     <table className="w-full min-w-[36rem]">
                                         <thead> 
@@ -694,6 +730,12 @@ export default function HistoryData(props:Props){
                             </div>
                     
                         )}
+
+                        <div className="flex justify-center">
+                            <button className=" bg-black text-white mx-auto rounded-md py-2 px-10" onClick={handleDownload} disabled={isDownloading}>{isDownloading?"Generating Excel":"Download data"}</button>
+                        </div>
+                        <div className="text-center text-sm text-gray-500 mt-2">(Downloads all the data in the selected duration)</div>
+                        
         </div>
     )
 }
